@@ -492,6 +492,10 @@
                 <h2 class="font-serif text-2xl sm:text-3xl text-purple-100 font-medium">
                     Enciende tu velita para iluminar nuestra noche
                 </h2>
+                <p class="text-xs sm:text-sm text-purple-200/75 mt-1">Toca la mecha de Pochoclo o Topo, o arrastra el fósforo mágico hacia ella</p>
+            </div>
+        </div>
+
         <!-- Herramienta Interactiva: Fósforo Virtual Arrastrable + Velocidad de Consumo -->
         <div class="mb-4 flex flex-wrap items-center justify-center gap-2.5">
             <div id="match-dock" class="relative flex items-center gap-3 bg-plum-900/65 backdrop-blur-sm border border-purple-300/25 px-4 py-2 rounded-full shadow-lg">
@@ -851,6 +855,66 @@
             <button id="btn-renew-candle" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-400 hover:to-fuchsia-400 text-white shadow-lg transition">
                 🕯️ Renovar / Volver a encender velita
             </button>
+            <div class="grid grid-cols-2 gap-2 mt-2.5">
+                <button id="btn-edit-candle-from-detail" type="button" class="py-2 rounded-xl text-xs font-medium bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/35 text-purple-100 transition">
+                    ✏️ Editar mensaje
+                </button>
+                <button id="btn-delete-candle-from-detail" type="button" class="py-2 rounded-xl text-xs font-medium bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-200 transition">
+                    🗑️ Borrar velita
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Velita Existente -->
+    <div id="modal-edit-wish" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-plum-900 border border-purple-400/35 rounded-3xl max-w-md w-full p-6 shadow-[0_0_50px_rgba(168,85,247,0.28)]">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-serif text-2xl text-purple-100 font-semibold">Editar Velita e Intención ✏️</h3>
+                <button onclick="closeModal('modal-edit-wish')" class="text-purple-300 hover:text-white p-1">✕</button>
+            </div>
+            <form id="form-edit-wish" class="space-y-4">
+                <input type="hidden" id="edit-wish-id">
+                <div>
+                    <label class="block text-xs text-purple-200/90 mb-1">¿Quién enciende esta velita?</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="editWishAuthorRadio" value="Pochoclo" class="sr-only peer">
+                            <div class="text-center py-2 px-3 rounded-xl bg-plum-950/80 border border-purple-400/25 peer-checked:border-purple-300 peer-checked:bg-purple-600/30 text-xs font-medium text-purple-100 transition">
+                                🍿 Pochoclo
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="editWishAuthorRadio" value="Topo" class="sr-only peer">
+                            <div class="text-center py-2 px-3 rounded-xl bg-plum-950/80 border border-purple-400/25 peer-checked:border-fuchsia-300 peer-checked:bg-fuchsia-600/30 text-xs font-medium text-purple-100 transition">
+                                🦋 Topo
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-purple-200/90 mb-1.5">Color e intención</label>
+                    <select id="edit-wish-color" class="w-full bg-plum-950/85 border border-purple-400/30 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-300">
+                        <option value="purple">🟣 Morada — Amor eterno y magia</option>
+                        <option value="gold">🟡 Dorada — Prosperidad y alegría</option>
+                        <option value="pink">🩷 Rosa — Ternura y abrazos</option>
+                        <option value="blue">🔵 Azul — Paz y reencuentro</option>
+                        <option value="green">🟢 Verde — Esperanza y proyectos</option>
+                        <option value="white">⚪ Blanca — Gratitud y protección</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-purple-200/90 mb-1">Mensaje o deseo intencionado</label>
+                    <textarea id="edit-wish-text" required rows="3" maxlength="200" class="w-full bg-plum-950/85 border border-purple-400/30 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-300 resize-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-edit-wish')" class="px-4 py-2 rounded-xl text-sm text-purple-300 hover:bg-plum-800 transition">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white hover:from-purple-400 hover:to-fuchsia-400 shadow-lg transition">Guardar cambios 💜</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -917,7 +981,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
         // 1. ESTADO GLOBAL Y CONFIGURACIÓN DE COLORES
@@ -1608,6 +1672,72 @@
             }
         }
 
+        window.openEditWishModal = function(wishId, event = null) {
+            if (event) event.stopPropagation();
+            const target = state.wishes.find(w => w.id === wishId);
+            if (!target) return;
+
+            closeModal('modal-candle-detail');
+            document.getElementById('edit-wish-id').value = target.id;
+            document.getElementById('edit-wish-color').value = target.color || 'purple';
+            document.getElementById('edit-wish-text').value = target.text || '';
+
+            const authorRadios = document.querySelectorAll('input[name="editWishAuthorRadio"]');
+            authorRadios.forEach(r => {
+                r.checked = (r.value === target.author);
+            });
+
+            openModal('modal-edit-wish');
+        };
+
+        async function updateExistingWish(wishId, author, color, text) {
+            const target = state.wishes.find(w => w.id === wishId);
+            if (!target) return;
+
+            const updatedFields = {
+                author: author.trim(),
+                color,
+                text: text.trim()
+            };
+
+            if (state.isDemoMode || !state.user || !state.db || String(wishId).startsWith('demo-') || String(wishId).startsWith('local-')) {
+                Object.assign(target, updatedFields);
+                renderWishes();
+                showToast('¡Mensaje de la velita actualizado!', '✏️');
+                return;
+            }
+
+            try {
+                const wishDocRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', `velitas_wishes_${state.roomCode}`, wishId);
+                await updateDoc(wishDocRef, updatedFields);
+                showToast('¡Velita actualizada para ambos!', '✏️');
+            } catch (err) {
+                console.error("Error editando velita:", err);
+                showToast('No se pudo editar la velita', '⚠️');
+            }
+        }
+
+        window.deleteWishCandle = async function(wishId, event = null) {
+            if (event) event.stopPropagation();
+            closeModal('modal-candle-detail');
+
+            if (state.isDemoMode || !state.user || !state.db || String(wishId).startsWith('demo-') || String(wishId).startsWith('local-')) {
+                state.wishes = state.wishes.filter(w => w.id !== wishId);
+                renderWishes();
+                showToast('Velita retirada del altar', '🗑️');
+                return;
+            }
+
+            try {
+                const wishDocRef = doc(state.db, 'artifacts', state.appId, 'public', 'data', `velitas_wishes_${state.roomCode}`, wishId);
+                await deleteDoc(wishDocRef);
+                showToast('Velita retirada del altar', '🗑️');
+            } catch (err) {
+                console.error("Error eliminando velita:", err);
+                showToast('No se pudo borrar la velita', '⚠️');
+            }
+        };
+
         // ==========================================
         // 8. RENDERIZADO DE LA ESCENA Y VELITAS EN EL ESCENARIO
         // ==========================================
@@ -1771,7 +1901,11 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-1">
                                 <span class="text-xs font-semibold text-purple-100 truncate">${authorIcon} ${escapeHtml(wish.author)}</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded-full ${cfg.badgeBg} shrink-0 font-medium">${cfg.label} • ${Math.round(burn.ratio * 100)}%</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full ${cfg.badgeBg} font-medium">${cfg.label} • ${Math.round(burn.ratio * 100)}%</span>
+                                    <button type="button" onclick="openEditWishModal('${wish.id}', event)" title="Editar mensaje" class="p-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/40 text-purple-200 transition text-xs">✏️</button>
+                                    <button type="button" onclick="deleteWishCandle('${wish.id}', event)" title="Borrar velita" class="p-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 transition text-xs">🗑️</button>
+                                </div>
                             </div>
                             <p class="text-[11px] text-purple-300/80 mb-1.5 font-medium">✨ ${cfg.intention}</p>
                             
@@ -1827,6 +1961,12 @@
 
             const renewBtn = document.getElementById('btn-renew-candle');
             renewBtn.onclick = () => renewExtraCandle(wish.id);
+
+            const editDetailBtn = document.getElementById('btn-edit-candle-from-detail');
+            editDetailBtn.onclick = () => openEditWishModal(wish.id);
+
+            const deleteDetailBtn = document.getElementById('btn-delete-candle-from-detail');
+            deleteDetailBtn.onclick = () => deleteWishCandle(wish.id);
         }
 
         async function updateCandleNames(name1, name2) {
@@ -1892,12 +2032,13 @@
 
             function checkMatchCollision(x, y) {
                 const slots = [
-                    { id: 'candle-slot-1', key: 'user1', isLit: state.roomData.user1Lit },
-                    { id: 'candle-slot-2', key: 'user2', isLit: state.roomData.user2Lit }
+                    { id: 'candle-slot-1', key: 'user1', isLit: state.roomData.user1Lit, litAt: state.roomData.user1LitAt },
+                    { id: 'candle-slot-2', key: 'user2', isLit: state.roomData.user2Lit, litAt: state.roomData.user2LitAt }
                 ];
 
                 for (const slot of slots) {
-                    if (slot.isLit) continue;
+                    const burnInfo = getCandleBurnProgress(slot.litAt, state.roomData.mainDurationMs);
+                    if (slot.isLit && !burnInfo.isBurnedOut) continue;
                     const el = document.getElementById(slot.id);
                     const rect = el.getBoundingClientRect();
                     if (x >= rect.left - 15 && x <= rect.right + 15 && y >= rect.top - 25 && y <= rect.bottom) {
@@ -2008,6 +2149,16 @@
             closeModal('modal-wish');
             document.getElementById('wish-text').value = '';
             await saveNewWish(author, color, text, durationMinutes);
+        });
+
+        document.getElementById('form-edit-wish').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const wishId = document.getElementById('edit-wish-id').value;
+            const author = document.querySelector('input[name="editWishAuthorRadio"]:checked')?.value || 'Pochoclo';
+            const color = document.getElementById('edit-wish-color').value;
+            const text = document.getElementById('edit-wish-text').value;
+            closeModal('modal-edit-wish');
+            await updateExistingWish(wishId, author, color, text);
         });
 
         document.getElementById('btn-melt-speed').addEventListener('click', () => {
